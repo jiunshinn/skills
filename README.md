@@ -7,6 +7,7 @@ They work in any agent that supports the format: **Codex, Claude Code, Antigravi
 |---|---|
 | [`open-pr`](open-pr/SKILL.md) | Opens a pull request with real screenshots or a short recording of the changed screens (Android emulator, iOS simulator, web). Verifies every capture, previews the body with GitHub's renderer, asks for confirmation, then runs `gh pr create --attach`. |
 | [`open-pr-setup`](open-pr-setup/SKILL.md) | Inspects a repository and writes the project profile `.agents/open-pr.md` that `open-pr` reads: base branch, PR format, verify commands, build and capture commands, pitfalls. |
+| [`repro-fix`](repro-fix/SKILL.md) | Reproduces bugs on the real compiled and running app before editing, proves the root cause, writes a failing behavior test first (red → green), applies the smallest justified fix, and re-verifies both the fix and its trade-offs live. |
 
 ## Install
 
@@ -40,6 +41,7 @@ Or use the [skills CLI](https://github.com/vercel-labs/skills): `npx skills add 
 1. In the target repository, ask your agent: "set up open-pr for this repo". The setup skill writes `.agents/open-pr.md`. All agents share this one profile.
 2. Review the profile. Commit it if the team shares it.
 3. On a feature branch, ask: "open a PR" (in Codex you can also type `$open-pr`). The agent captures the changed screens, shows the draft, and waits for your confirmation before it pushes.
+4. When fixing a bug, ask: "reproduce and fix this bug" (or invoke `repro-fix` / `$repro-fix`). The agent compiles and reproduces it on the real surface first, writes a failing behavior test, fixes the minimal root cause, and re-verifies live.
 
 ## Requirements
 
