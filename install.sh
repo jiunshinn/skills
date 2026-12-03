@@ -26,6 +26,11 @@ while (($#)); do
 done
 [[ -n "$root" ]] || { echo "usage: ./install.sh <project dir> | --global [--skill <name>]" >&2; exit 2; }
 ((${#skills[@]})) || skills=("${all_skills[@]}")
+# open-pr-setup reads the profile template from the open-pr skill folder, so install them together.
+if [[ " ${skills[*]} " == *" open-pr-setup "* && " ${skills[*]} " != *" open-pr "* ]]; then
+  skills+=(open-pr)
+  echo "ℹ open-pr-setup needs open-pr — installing it too"
+fi
 
 main_dir="$root/.agents/skills"
 link_dir="$root/.claude/skills"
