@@ -7,8 +7,8 @@ They work in any agent that supports the format: **Codex, Claude Code, Antigravi
 |---|---|
 | [`open-pr`](open-pr/SKILL.md) | Opens a pull request with real screenshots or a short recording of the changed screens (Android emulator, iOS simulator, web). Verifies every capture, previews the body with GitHub's renderer, asks for confirmation, then runs `gh pr create --attach`. |
 | [`open-pr-setup`](open-pr-setup/SKILL.md) | Inspects a repository and writes the project profile `.agents/open-pr.md` that `open-pr` reads: base branch, PR format, verify commands, build and capture commands, pitfalls. |
-| [`repro-fix`](repro-fix/SKILL.md) | Reproduces bugs on the real compiled and running app before editing, proves the root cause, writes a failing behavior test first (red → green), applies the smallest justified fix, and re-verifies both the fix and its trade-offs live. |
-| [`eval-repo`](eval-repo/SKILL.md) | Strictly read-only deep audit of an external GitHub repo, tool, or skill: verifies README claims against real source code, checks maintenance, security/ToS risks, and hidden token/context overhead, and gives an Adopt / Borrow / Watch / Skip verdict. |
+| [`repro-fix`](repro-fix/SKILL.md) | Reproduces bugs on the real compiled and running app before editing, proves the root cause, writes a failing behavior test first (red → green), applies the smallest proven fix, and re-verifies both the fix and its trade-offs live. |
+| [`eval-repo`](eval-repo/SKILL.md) | Strictly read-only deep audit of an external GitHub repo, tool, or skill: verifies README claims against real source code, checks maintenance, security/ToS risks, and hidden token/context overhead, and gives an Adopt / Borrow pattern / Watch / Skip verdict. Never installs or runs the evaluated code. |
 | [`oss-triage`](oss-triage/SKILL.md) | Finds, verifies against source code, and ranks high-merge-probability open-source issues (filtering duplicate PRs and core-maintainer traps), or sanity-checks a single issue diagnosis and draft comment. |
 
 ## Install
@@ -21,6 +21,7 @@ git clone https://github.com/jiunshinn/skills.git
 
 The script copies each skill to `.agents/skills/<name>/` and links `.claude/skills/<name>` to it.
 It never overwrites a folder that it did not install.
+`--skill open-pr-setup` also installs `open-pr`, because the setup skill reads its profile template from there.
 
 Or use the [skills CLI](https://github.com/vercel-labs/skills): `npx skills add jiunshinn/skills`.
 
@@ -44,7 +45,7 @@ Or use the [skills CLI](https://github.com/vercel-labs/skills): `npx skills add 
 2. Review the profile. Commit it if the team shares it.
 3. On a feature branch, ask: "open a PR" (in Codex you can also type `$open-pr`). The agent captures the changed screens, shows the draft, and waits for your confirmation before it pushes.
 4. When fixing a bug, ask: "reproduce and fix this bug" (or invoke `repro-fix` / `$repro-fix`). The agent compiles and reproduces it on the real surface first, writes a failing behavior test, fixes the minimal root cause, and re-verifies live.
-5. When evaluating an external tool or repo, paste the URL and ask: "review this project" (or invoke `eval-repo` / `$eval-repo`). The agent audits the real source read-only and returns an Adopt / Borrow / Watch / Skip verdict without installing anything.
+5. When evaluating an external tool or repo, paste the URL and ask: "review this project" (or invoke `eval-repo` / `$eval-repo`). The agent audits the real source read-only and returns an Adopt / Borrow pattern / Watch / Skip verdict without installing or running anything.
 6. When looking for OSS issues to contribute to, share the repo or `/issues` URL and ask: "triage good issues to contribute" (or invoke `oss-triage` / `$oss-triage`). The agent checks open PRs and source code before ranking candidates.
 
 ## Requirements
@@ -53,7 +54,7 @@ Or use the [skills CLI](https://github.com/vercel-labs/skills): `npx skills add 
 - Node.js 18.3 or later
 - An agent that can view images, to verify captures (if it cannot, you check the captures yourself)
 - Per platform: Android SDK (`adb`), Xcode on macOS (`xcrun simctl`), or Playwright for web. Cloud agents such as Devin usually cannot run the iOS simulator.
-- `ffmpeg` to check video frames
+- `ffmpeg` and `ffprobe` to check video frames
 
 ## License
 
