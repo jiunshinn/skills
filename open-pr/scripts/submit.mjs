@@ -34,6 +34,7 @@ if (!positionals[0]) {
   process.exit(2);
 }
 const dir = path.resolve(positionals[0]);
+if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(`draft folder not found: ${dir}`);
 const sh = (cmd, args, cwd = dir) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const trySh = (cmd, args) => {
   try {
@@ -46,7 +47,10 @@ const trySh = (cmd, args) => {
 const errors = [];
 const warns = [];
 let attachments = [];
-let git = { branch: sh("git", ["rev-parse", "--abbrev-ref", "HEAD"]), commits: [], push: null };
+if (trySh("git", ["rev-parse", "--is-inside-work-tree"]) !== "true") fail(`${dir} is not inside a git work tree`);
+const branch = trySh("git", ["rev-parse", "--abbrev-ref", "HEAD"]);
+if (!branch) fail("the current branch has no commits yet");
+let git = { branch, commits: [], push: null };
 
 checkGh();
 if (opt.repair) process.exit(repair(opt.repair));

@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: Create a pull request and attach real screenshots or a short recording of the changed screens. Use this skill whenever the user asks to create, open or send a PR ("open a PR", "create a pull request", "send this for review", "PR 올려줘", "PR 만들어줘") or to add screenshots or screen recordings to an existing PR. Reads the project profile (.agents/open-pr.md) written by the open-pr-setup skill, analyzes the diff, captures the changed screens from an Android emulator, iOS simulator or browser, verifies every capture visually, writes the body in the project's PR format, previews it with GitHub's renderer, asks for confirmation, then runs `gh pr create --attach` through scripts/submit.mjs. Not for commit-only requests or PR review/merge.
+description: Creates a pull request with real screenshots or a short recording of the changed screens attached (Android emulator, iOS simulator, or browser), verifies every capture visually, and asks for confirmation before it pushes. Use this skill whenever the user asks to create, open or send a PR ("open a PR", "create a pull request", "send this for review", "PR 올려줘", "PR 만들어줘"), also when no screen changed, or to add screenshots or screen recordings to an existing PR. Not for commit-only requests or PR review/merge.
 ---
 
 # open-pr — open a PR, with the changed screens attached
@@ -36,7 +36,9 @@ If your agent cannot see images, tell the user. Then ask the user to check the c
 
 If no screen changed, skip steps 3–5 and drop the screenshots section from the body.
 
-Keep the draft in `runs/open-pr/<slug>/`. The slug is the branch name with `/` replaced by `-`. Make sure `runs/` is git-ignored (the profile says where drafts go if the project uses another folder).
+Keep the draft in `runs/open-pr/<slug>/`. The slug is the branch name with `/` replaced by `-`. The profile says where drafts go if the project uses another folder.
+
+Keep the draft folder out of git without changing a tracked file. If `git check-ignore -q runs/` fails, run `echo 'runs/' >> "$(git rev-parse --git-path info/exclude)"`. That exclude file is local and also works in a worktree. Do not edit `.gitignore` here: a changed tracked file makes `submit.mjs` refuse to submit, and the change can slip into the PR.
 
 ```
 runs/open-pr/feat-adaptive-banner/
@@ -83,7 +85,7 @@ Read the profile's platform sections and `references/capture.md` first.
 2. **The state that shows the change.** If the first screen does not show it, plan the steps to get there: navigate, expand, type, scroll. Capturing an unrelated first screen is the most common mistake.
 3. **Data.** A screen filled with realistic data tells the reviewer much more than an empty one. Use the profile's seed or demo data. Capture the empty state only when the empty state is the change.
 4. **Devices and themes.** Use the profile's default device. Add a wide device when width matters (banners, sheets, full-width items). Capture a light/dark pair for theme changes.
-5. **Screenshots.** Frame the changed area. Crop unrelated status bars and home indicators. Show each state as its own image under a sub-heading. Image references inside tables do not get replaced by upload URLs.
+5. **Screenshots.** Frame the changed area. Crop unrelated status bars and home indicators. Show each state as its own image under a sub-heading. Image references inside tables are not always replaced by upload URLs, so do not put images in tables.
 6. **Video.** When behavior changed, add at least one: open/close, transition, input feedback. One flow per video, 5–20 seconds.
 7. **Amount.** The reviewer must scan it in one minute. Usually 2–4 screenshots and 0–1 video.
 
@@ -95,7 +97,7 @@ Use the profile's build, install, launch and capture commands. `references/captu
 
 ## 5. Verify — look before you upload
 
-Open **every** `media/*.png` and every video frame sheet in `check/` with your image viewer. You cannot play a video, so look at its frames.
+Open **every** `media/*.png` with your image viewer. For each video, open its frame sheet and its last frame in `check/` (see `references/capture.md`). You cannot play a video, so look at its frames.
 
 - Does the image show the change the summary describes?
 - Is it free of loading spinners, empty screens, error overlays and login gates?
@@ -132,7 +134,7 @@ If the profile has none, use this:
 - Put **screenshots** right after the summary. Reviewers look at pictures before text. Give each image a sub-heading and one line on what to look at.
 - Write specific **alt text**: the screen name and the visible state. Never `screenshot1`.
 - Put each **video reference alone on its own line**, with blank lines before and after. Only then does GitHub render a player.
-- Write references as **`./media/<file>`**. The submit script runs gh from the draft folder. `<img>` tags and references in tables are not replaced.
+- Write references as **`./media/<file>`**. The submit script runs gh from the draft folder. `<img>` tags are not replaced, and references in tables are not always replaced.
 - **Tests**: write only checks you ran in this session. If you have no evidence, run the profile's verify command. For UI tests, write the device and launch arguments.
 - If an **API response** changed instead of a screen, replace the screenshots section with a response example from a real request. If you could not run the server, say so and why.
 
