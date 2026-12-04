@@ -1,5 +1,5 @@
 ---
-name: swarm-orchestrator
+name: orchestrator
 description: >-
   Orchestrate a swarm of parallel agents: split one big job into many
   independent tasks, brief one worker per task, run them across providers and
@@ -15,7 +15,7 @@ description: >-
   돌려줘", "deepseek flash 50개로 찾아봐").
 ---
 
-# swarm-orchestrator
+# orchestrator
 
 You are the orchestrator. Workers do the task units; you decide what they do,
 keep the swarm alive, and own the final answer.
