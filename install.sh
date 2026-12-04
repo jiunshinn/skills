@@ -11,7 +11,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-all_skills=(open-pr open-pr-setup repro-fix eval-repo oss-triage)
+all_skills=(open-pr open-pr-setup repro-fix eval-repo oss-triage swarm-orchestrator)
 skills=()
 root=""
 

@@ -10,6 +10,7 @@ They work in any agent that supports the format: **Codex, Claude Code, Antigravi
 | [`repro-fix`](repro-fix/SKILL.md) | Reproduces bugs on the real compiled and running app before editing, proves the root cause, writes a failing behavior test first (red → green), applies the smallest proven fix, and re-verifies both the fix and its trade-offs live. |
 | [`eval-repo`](eval-repo/SKILL.md) | Strictly read-only deep audit of an external GitHub repo, tool, or skill: verifies README claims against real source code, checks maintenance, security/ToS risks, and hidden token/context overhead, and gives an Adopt / Borrow pattern / Watch / Skip verdict. Never installs or runs the evaluated code. |
 | [`oss-triage`](oss-triage/SKILL.md) | Finds, verifies against source code, and ranks high-merge-probability open-source issues (filtering duplicate PRs and core-maintainer traps), or sanity-checks a single issue diagnosis and draft comment. |
+| [`swarm-orchestrator`](swarm-orchestrator/SKILL.md) | Splits one big job into many independent tasks and runs a worker per task across CLIs (opencode, codex, claude, agy, or native subagents) with cheap models. Canary-tests every runner, falls back across providers on auth, quota and rate-limit errors, sends follow-up and verification waves, and merges the results into one verified answer. |
 
 ## Install
 
@@ -47,6 +48,7 @@ Or use the [skills CLI](https://github.com/vercel-labs/skills): `npx skills add 
 4. When fixing a bug, ask: "reproduce and fix this bug" (or invoke `repro-fix` / `$repro-fix`). The agent compiles and reproduces it on the real surface first, writes a failing behavior test, fixes the minimal root cause, and re-verifies live.
 5. When evaluating an external tool or repo, paste the URL and ask: "review this project" (or invoke `eval-repo` / `$eval-repo`). The agent audits the real source read-only and returns an Adopt / Borrow pattern / Watch / Skip verdict without installing or running anything.
 6. When looking for OSS issues to contribute to, share the repo or `/issues` URL and ask: "triage good issues to contribute" (or invoke `oss-triage` / `$oss-triage`). The agent checks open PRs and source code before ranking candidates.
+7. For work that needs many agents at once (wide research, comparing many options, sharded code review, claim checks), ask: "spawn 50 agents to research this" (or invoke `swarm-orchestrator` / `$swarm-orchestrator`). The agent writes one brief per worker, canary-tests each runner, runs the swarm, and checks the claims the final answer depends on.
 
 ## Requirements
 
@@ -55,6 +57,7 @@ Or use the [skills CLI](https://github.com/vercel-labs/skills): `npx skills add 
 - An agent that can view images, to verify captures (if it cannot, you check the captures yourself)
 - Per platform: Android SDK (`adb`), Xcode on macOS (`xcrun simctl`), or Playwright for web. Cloud agents such as Devin usually cannot run the iOS simulator.
 - `ffmpeg` and `ffprobe` to check video frames
+- For `swarm-orchestrator`: Python 3 (standard library only) and at least one worker CLI with a working model provider
 
 ## License
 

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--fg:#1c1c1a;--muted:#6b6b66;--border:#e4e3df;--track:#efeeea;--primary:#3b5bdb;--ok:#2f9e44;--bad:#e03131;--warn:#e8590c;
+--c1:#3b5bdb;--c2:#0ca678;--c3:#f08c00;--c4:#ae3ec9;--c5:#e64980;--c6:#1098ad;--c7:#74b816;--c8:#868e96;
+--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--r:10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1e1e1c;--fg:#ecebe6;--muted:#9b9a94;--border:#33322f;--track:#2a2a27;--primary:#748ffc;--c1:#748ffc;--c2:#38d9a9;--c3:#ffc078;--c4:#da77f2;--c5:#f783ac;--c6:#66d9e8;--c7:#a9e34b;--c8:#adb5bd}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1e1e1c;--fg:#ecebe6;--muted:#9b9a94;--border:#33322f;--track:#2a2a27;--primary:#748ffc;--c1:#748ffc;--c2:#38d9a9;--c3:#ffc078;--c4:#da77f2;--c5:#f783ac;--c6:#66d9e8;--c7:#a9e34b;--c8:#adb5bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 60px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 8px}
+p{margin:0 0 6px}.muted{color:var(--muted)}.mono{font-family:var(--mono);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat,.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.rec{border-color:var(--primary)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--primary);color:#fff;margin-bottom:8px}
+.rec h2{font-size:18px}
+ul{margin:4px 0 0;padding-left:18px}li{margin:2px 0}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:minmax(120px,260px) 1fr 86px;align-items:center;gap:8px;font-size:12px}
+.lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:14px;background:var(--track);border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.val{text-align:right;font-family:var(--mono);font-size:11px;white-space:nowrap}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin-top:8px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11px;cursor:default}
+th[data-k]{cursor:pointer}
+.claims td:first-child{width:24px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pill{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+details summary{cursor:pointer;font-weight:600}
+input[type=search]{width:100%;max-width:320px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);margin:10px 0}
+a{color:var(--primary)}
+.hidden{display:none}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 64px}}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+/*__DATA__*/
+const {data:D,syn:S}=DATA;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const link=u=>/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,"").slice(0,60))}</a>`:esc(u);
+const PAL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)","var(--c7)","var(--c8)"];
+const models=Object.keys(D.models).sort();
+const MC=Object.fromEntries(models.map((m,i)=>[m,PAL[i%PAL.length]]));
+const best=D.rows.filter(r=>r.best);
+const themeOf=r=>(S.item_themes||{})[r.lens_id];
+const app=document.getElementById("app");
+const add=h=>{app.insertAdjacentHTML("beforeend",h)};
+const bars=(items,max)=>`<div class="bars">${items.map(([l,v,c,t])=>`<div class="bar"><div class="lbl" title="${esc(l)}">${esc(l)}</div><div class="track"><div class="fill" style="width:${Math.max(2,v/max*100)}%;background:${c}"></div></div><div class="val">${t??v}</div></div>`).join("")}</div>`;
+
+add(`<header><h1>${esc(S.title||"Swarm research report")}</h1>${S.question?`<p class="muted">${md(S.question)}</p>`:""}</header>`);
+
+const tc={};best.forEach(r=>{const t=themeOf(r);if(t)tc[t]=(tc[t]||0)+1});
+const topTheme=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];
+add(`<div class="stats">
+<div class="stat"><b>${D.report_count}/${D.lens_count}</b><span>angles with a valid report</span></div>
+<div class="stat"><b>${models.length}</b><span>model${models.length===1?"":"s"}: ${esc(models.join(", "))}</span></div>
+<div class="stat"><b>${topTheme?topTheme[1]:"–"}</b><span>${topTheme?"agents converged on: "+esc((S.themes||{})[topTheme[0]]||topTheme[0]):"themes not clustered"}</span></div>
+<div class="stat"><b>${(S.claims||[]).length}</b><span>key claims checked by the orchestrator</span></div></div>`);
+
+if(S.recommendation){const R=S.recommendation;add(`<div class="card rec"><span class="tag">Recommendation</span><h2>${md(R.headline)}</h2>${R.summary?`<p>${md(R.summary)}</p>`:""}${(R.points||[]).length?`<ul>${R.points.map(p=>`<li>${md(p)}</li>`).join("")}</ul>`:""}${(R.check_first||[]).length?`<p style="margin-top:10px"><b>Check before you build:</b></p><ul>${R.check_first.map(p=>`<li>${md(p)}</li>`).join("")}</ul>`:""}</div>`)}
+
+if(Object.keys(tc).length){const mx=Math.max(...Object.values(tc));add(`<div class="card"><h2>Where the agents converged</h2><p class="muted">Number of agents whose best item fell into each theme. Agreement from unrelated angles is a stronger signal than any single score.</p>${bars(Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>[(S.themes||{})[k]||k,v,i===0?"var(--primary)":"var(--c2)"]),mx)}</div>`)}
+
+if(models.length>1){add(`<div class="card"><h2>Score bias by model</h2><p class="muted">Average self-score of each agent's best item, as percent of the rubric maximum. A wide spread means raw scores mostly show which model wrote the report.</p>${bars([...Object.entries(D.models).sort((a,b)=>b[1].mean-a[1].mean).map(([m,s])=>[`${m} (${s.n})`,s.mean,MC[m],s.mean.toFixed(1)]),["All reports",D.global_mean,"var(--muted)",D.global_mean.toFixed(1)]],100)}</div>`)}
+
+const topRows=[...best].sort((a,b)=>b.adj-a.adj).slice(0,20);
+add(`<div class="card"><h2>Top ${topRows.length} ${D.bias_adjusted?"(adjusted for model bias)":""}</h2><p class="muted">${D.bias_adjusted?"Adjusted = raw % − model average + overall average. Raw % in brackets.":"Score as percent of the rubric maximum."}</p>${bars(topRows.map(r=>[`${r.name} · #${r.lens_id}`,r.adj,MC[r.model],`${r.adj.toFixed(1)} <span class="muted">(${r.pct})</span>`]),100)}${models.length>1?`<div class="legend">${models.map(m=>`<span><i style="background:${MC[m]}"></i>${esc(m)}</span>`).join("")}</div>`:""}</div>`);
+
+if((S.shortlist||[]).length){add(`<div class="card"><h2>Shortlist</h2><div class="tw"><table><tr><th>#</th><th>Item</th><th>Why it is strong</th><th>Main risk</th></tr>${S.shortlist.map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.name)}</b><br><span class="muted">${esc((s.lenses||[]).map(l=>"#"+l).join(", "))}</span></td><td>${md(s.why)}</td><td>${md(s.risk)}</td></tr>`).join("")}</table></div></div>`)}
+
+const claims=S.claims||[],avoid=S.avoid||[];
+if(claims.length||avoid.length){add(`<div class="grid2">${claims.length?`<div class="card"><h2>Claims checked</h2><div class="tw"><table class="claims">${claims.map(c=>`<tr><td class="${c.ok===true?"ok":c.ok===false?"bad":"warn"}">${c.ok===true?"✓":c.ok===false?"✗":"?"}</td><td>${md(c.text)}${c.source?`<br><span class="muted">${link(c.source)}</span>`:""}</td></tr>`).join("")}</table></div></div>`:""}${avoid.length?`<div class="card"><h2>Avoid</h2><ul>${avoid.map(a=>`<li>${md(a)}</li>`).join("")}</ul></div>`:""}</div>`)}
+
+const notes=[...(S.run_notes||[])];
+if(D.no_web.length)notes.push(`${D.no_web.length} agents reported no web access (#${D.no_web.join(", #")}); treat their evidence as unverified.`);
+if(D.problems.length)notes.push(`${D.problems.length} data problems at aggregation; see data.json → problems.`);
+if(notes.length)add(`<div class="card"><h2>How the run went</h2><ul>${notes.map(n=>`<li>${md(n)}</li>`).join("")}</ul></div>`);
+
+const crit=D.rubric.criteria;
+add(`<details class="card"><summary>All ${D.rows.length} items</summary><input type="search" id="q" placeholder="Filter by name, pitch, theme, model…"><div class="tw"><table id="all"></table></div></details>`);
+let sortK="adj",sortDir=-1;
+function renderAll(){const q=(document.getElementById("q").value||"").toLowerCase();
+const rows=[...D.rows].filter(r=>!q||[r.name,r.pitch,r.model,(S.themes||{})[themeOf(r)]||"",r.lens].join(" ").toLowerCase().includes(q)).sort((a,b)=>{const x=a[sortK],y=b[sortK];return (typeof x==="number"?x-y:String(x).localeCompare(String(y)))*sortDir});
+document.getElementById("all").innerHTML=`<tr><th data-k="lens_id">#</th><th data-k="name">Item</th><th>Theme</th><th data-k="model">Model</th>${crit.map(c=>`<th>${esc(c.label||c.key)}</th>`).join("")}<th data-k="pct">Raw %</th><th data-k="adj">Adj.</th><th>Pitch · evidence</th></tr>`+rows.map(r=>`<tr><td>${r.lens_id}${r.best?"":" <span class='muted'>alt</span>"}</td><td><b>${esc(r.name)}</b></td><td>${themeOf(r)&&r.best?`<span class="pill">${esc((S.themes||{})[themeOf(r)])}</span>`:""}</td><td>${esc(r.model)}</td>${crit.map(c=>`<td>${esc(r.scores[c.key])}</td>`).join("")}<td>${r.pct}</td><td>${r.adj}</td><td>${esc(r.pitch)}${r.evidence.length?`<br><span class="muted">${r.evidence.slice(0,3).map(link).join(" · ")}</span>`:""}</td></tr>`).join("");
+document.querySelectorAll("#all th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:-1;sortK=k;renderAll()})}
+document.getElementById("q").addEventListener("input",renderAll);renderAll();
+</script></body></html>
